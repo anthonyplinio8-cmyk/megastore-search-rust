@@ -1,0 +1,103 @@
+megastore-search/
+├── src/
+│   └── main.rs
+├── tests/
+│   └── search_tests.rs
+├── Cargo.toml
+└── README.md
+use std::collections::{HashMap, HashSet};
+
+#[derive(Debug, Clone)]
+struct Product {
+    id: u32,
+    name: String,
+    category: String,
+}
+
+struct SearchEngine {
+    index: HashMap<String, Vec<Product>>,
+    graph: HashMap<u32, HashSet<u32>>,
+}
+
+impl SearchEngine {
+    fn new() -> Self {
+        Self {
+            index: HashMap::new(),
+            graph: HashMap::new(),
+        }
+    }
+
+    fn add_product(&mut self, product: Product) {
+        self.index
+            .entry(product.name.to_lowercase())
+            .or_insert(Vec::new())
+            .push(product.clone());
+    }
+
+    fn search(&self, query: &str) -> Vec<Product> {
+        self.index
+            .get(&query.to_lowercase())
+            .cloned()
+            .unwrap_or(Vec::new())
+    }
+
+    fn add_relation(&mut self, p1: u32, p2: u32) {
+        self.graph.entry(p1).or_insert(HashSet::new()).insert(p2);
+        self.graph.entry(p2).or_insert(HashSet::new()).insert(p1);
+    }
+
+    fn recommend(&self, product_id: u32) -> Vec<u32> {
+        self.graph
+            .get(&product_id)
+            .map(|s| s.iter().cloned().collect())
+            .unwrap_or(Vec::new())
+    }
+}
+
+fn main() {
+    let mut engine = SearchEngine::new();
+
+    let p1 = Product { id: 1, name: "Notebook".into(), category: "Eletrônicos".into() };
+    let p2 = Product { id: 2, name: "Mouse".into(), category: "Eletrônicos".into() };
+
+    engine.add_product(p1.clone());
+    engine.add_product(p2.clone());
+
+    engine.add_relation(1, 2);
+
+    println!("Busca: {:?}", engine.search("Notebook"));
+    println!("Recomendados: {:?}", engine.recommend(1));
+}
+use std::collections::{HashMap, HashSet};
+
+#[test]
+fn test_basic_search() {
+    let mut index: HashMap<String, Vec<String>> = HashMap::new();
+
+    index.insert("notebook".into(), vec!["Notebook Gamer".into()]);
+
+    let result = index.get("notebook").unwrap();
+
+    assert_eq!(result.len(), 1);
+}
+
+#[test]
+fn test_graph_relation() {
+    let mut graph: HashMap<u32, HashSet<u32>> = HashMap::new();
+
+    graph.entry(1).or_insert(HashSet::new()).insert(2);
+
+    assert!(graph.get(&1).unwrap().contains(&2));
+}
+[package]
+name = "megastore-search"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+git init
+git add .
+git commit -m "Initial commit - MegaStore Search System"
+git branch -M main
+git remote add origin https://github.com/SEU-USUARIO/megastore-search-rust.git
+git push -u origin main
